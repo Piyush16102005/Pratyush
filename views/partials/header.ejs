@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pratyush - <%= typeof pageTitle !== 'undefined' ? pageTitle : 'Quick Commerce' %></title>
+  
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css">
+  
+  <!-- Socket.io & FontAwesome (Mock or CDNs) -->
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="navbar">
+    <a href="/" class="nav-logo">
+      Pratyush⚡<span>Commerce</span>
+    </a>
+    
+    <!-- Search Bar -->
+    <form action="/products" method="GET" class="nav-search">
+      <input type="text" name="search" placeholder='Search "grocery", "dairy", "snacks" or "personal care"...' value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
+      <span class="nav-search-icon">🔍</span>
+    </form>
+    
+    <!-- Right Actions -->
+    <div class="nav-links">
+      <!-- Theme Switcher -->
+      <button class="theme-toggle" title="Toggle Theme">🌙</button>
+      
+      <% if (user) { %>
+        <!-- Authenticated Links -->
+        <span style="font-size: 14px; font-weight: 500; color: var(--text-primary);">
+          Hi, <%= user.name.split(' ')[0] %> 👋
+        </span>
+        
+        <% if (user.role === 'customer') { %>
+          <a href="/wishlist" class="nav-btn btn-outline" title="Wishlist">❤️ Wishlist</a>
+          <a href="/cart" class="nav-btn btn-success" title="My Cart">
+            🛒 Cart <span id="cart-badge" style="background: #fff; color: var(--secondary-color); padding: 2px 6px; border-radius: 50%; font-size: 11px; font-weight: bold; margin-left: 5px;">0</span>
+          </a>
+        <% } %>
+        
+        <!-- Portal Quick Links depending on role -->
+        <% if (user.role === 'admin') { %>
+          <a href="/admin/dashboard" class="nav-btn btn-primary">🛠️ Admin Panel</a>
+        <% } else if (user.role === 'seller') { %>
+          <a href="/seller/dashboard" class="nav-btn btn-primary">🏪 Seller Panel</a>
+        <% } else if (user.role === 'delivery') { %>
+          <a href="/delivery/dashboard" class="nav-btn btn-primary">🚴 Delivery Panel</a>
+        <% } %>
+        
+        <a href="/profile" class="nav-btn btn-outline">Profile</a>
+        <a href="/api/auth/logout" class="nav-btn btn-outline" style="border-color: rgba(239, 68, 68, 0.3); color: #ef4444;">Logout</a>
+      <% } else { %>
+        <!-- Guest Links -->
+        <a href="/login" class="nav-btn btn-outline">Log In</a>
+        <a href="/signup" class="nav-btn btn-primary">Sign Up</a>
+      <% } %>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main>

@@ -1,0 +1,40 @@
+  </main>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="/products">Browse Items</a>
+      <a href="/profile">My Account</a>
+      <a href="#about">About Pratyush</a>
+      <a href="#privacy">Privacy & Terms</a>
+    </div>
+    <p>&copy; <%= new Date().getFullYear() %> Pratyush Quick Commerce. All rights reserved.</p>
+    <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">⚡ Instant 10-Minute Delivery MVC App</p>
+  </footer>
+
+  <!-- Theme Script -->
+  <script src="/js/theme.js"></script>
+
+  <!-- Script to dynamically load cart count on page load -->
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const badge = document.getElementById('cart-badge');
+      if (badge) {
+        try {
+          const res = await fetch('/api/cart', { headers: { 'Accept': 'application/json' } });
+          const data = await res.json();
+          if (data.success && data.cart) {
+            let totalItems = 0;
+            data.cart.items.forEach(item => {
+              totalItems += item.quantity;
+            });
+            badge.innerText = totalItems;
+          }
+        } catch (e) {
+          console.warn('Failed to load cart count badge', e);
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

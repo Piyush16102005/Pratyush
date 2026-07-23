@@ -1,0 +1,206 @@
+<%- include('../partials/header') %>
+
+<!-- Hero Promotion Banner -->
+<div class="glass-card" style="padding: 40px; margin-bottom: 40px; background: linear-gradient(135deg, rgba(255, 62, 108, 0.1) 0%, rgba(255, 126, 64, 0.15) 100%); display: flex; align-items: center; justify-content: space-between; border-color: rgba(255, 62, 108, 0.2);">
+  <div>
+    <span style="background: var(--primary-gradient); color: #fff; padding: 4px 10px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; text-transform: uppercase;">⚡ 10 Mins Delivery</span>
+    <h1 style="font-size: 38px; font-weight: 800; margin-top: 10px; line-height: 1.2;">Super Fast Delivery at<br>Your Doorstep!</h1>
+    <p style="color: var(--text-secondary); margin-top: 10px; font-size: 16px;">Pratyush brings groceries, fresh fruits, snacks, and dairy in minutes.</p>
+    <div style="display: flex; gap: 12px; margin-top: 20px;">
+      <a href="/products" class="nav-btn btn-primary">Shop Now 🛒</a>
+      <a href="#categories" class="nav-btn btn-outline">Explore Categories</a>
+    </div>
+  </div>
+  <div style="font-size: 80px; filter: drop-shadow(0 10px 20px rgba(255, 62, 108, 0.2));" class="hero-emoji">
+    🛍️
+  </div>
+</div>
+
+<!-- Dynamic Categories Section -->
+<div id="categories" style="margin-bottom: 50px;">
+  <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+    🌾 Shop by Category
+  </h2>
+  
+  <div class="category-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px;">
+    <% if (categories && categories.length > 0) { %>
+      <% 
+        // Helper map to assign standard emoji icons to category tags
+        const emojiMap = {
+          'Food': '🍔',
+          'Grocery': '🌾',
+          'Stationery': '✏️',
+          'Electronics': '🔌',
+          'Bakery': '🍞',
+          'Fruits & Vegetables': '🍎',
+          'Dairy': '🥛',
+          'Beverages': '🥤',
+          'Snacks': '🍿',
+          'Personal Care': '🧴',
+          'Home Essentials': '🧹'
+        };
+      %>
+      <% categories.forEach(cat => { %>
+        <a href="/products?category=<%= encodeURIComponent(cat.name) %>" class="glass-card" style="padding: 20px 10px; text-align: center; display: block; border-radius: var(--radius-md); transition: all var(--transition-fast); background: var(--bg-input);">
+          <div style="font-size: 32px; margin-bottom: 10px;"><%= emojiMap[cat.name] || '📦' %></div>
+          <div style="font-size: 13px; font-weight: 600; color: var(--text-primary);"><%= cat.name %></div>
+        </a>
+      <% }) %>
+    <% } else { %>
+      <p style="grid-column: 1/-1; text-align: center; color: var(--text-secondary);">No categories found.</p>
+    <% } %>
+  </div>
+</div>
+
+<!-- Trending Products Section -->
+<div style="margin-bottom: 50px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 style="font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+      🔥 Trending Products
+    </h2>
+    <a href="/products" style="color: var(--primary-color); font-size: 14px; font-weight: 600; text-decoration: underline;">View All Products</a>
+  </div>
+
+  <div class="product-grid-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px;">
+    <% if (products && products.length > 0) { %>
+      <% products.forEach(prod => { %>
+        <div class="product-card glass-card" style="padding: 15px; display: flex; flex-direction: column; height: 100%; transition: transform var(--transition-fast), border-color var(--transition-fast);">
+          
+          <!-- Product image preview -->
+          <a href="/products/<%= prod._id %>" style="display: block; position: relative; overflow: hidden; border-radius: var(--radius-md); aspect-ratio: 1; margin-bottom: 15px;">
+            <img src="<%= prod.image %>" alt="<%= prod.name %>" style="width: 100%; height: 100%; object-fit: cover; transition: transform var(--transition-normal);">
+            <% if (prod.hasDiscount) { %>
+              <span class="discount-badge">
+                <%= Math.round(((prod.price - prod.discountPrice) / prod.price) * 100) %>% OFF
+              </span>
+            <% } %>
+            <% if (prod.stock === 0) { %>
+              <div class="out-of-stock-overlay">Out of Stock</div>
+            <% } %>
+          </a>
+
+          <!-- Details -->
+          <div style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">
+            <%= prod.unit %>
+          </div>
+          
+          <a href="/products/<%= prod._id %>" class="product-name-link" style="display: block; font-size: 15px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 38px;">
+            <%= prod.name %>
+          </a>
+
+          <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 12px;">
+            <span style="color: #fbbf24; font-size: 14px;">⭐</span>
+            <span style="font-size: 13px; font-weight: 600;"><%= prod.averageRating > 0 ? prod.averageRating.toFixed(1) : 'New' %></span>
+          </div>
+
+          <!-- Checkout actions -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+            <div>
+              <% if (prod.hasDiscount) { %>
+                <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);">₹<%= prod.discountPrice %></div>
+                <div style="font-size: 12px; text-decoration: line-through; color: var(--text-muted);">₹<%= prod.price %></div>
+              <% } else { %>
+                <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);">₹<%= prod.price %></div>
+                <div style="height: 18px;"></div>
+              <% } %>
+            </div>
+
+            <% if (prod.stock > 0) { %>
+              <button onclick="addToCart('<%= prod._id %>')" class="nav-btn btn-success" style="padding: 6px 14px; font-size: 13px;">Add</button>
+            <% } else { %>
+              <button class="nav-btn btn-outline" style="padding: 6px 14px; font-size: 13px; opacity: 0.5; cursor: not-allowed;" disabled>No Stock</button>
+            <% } %>
+          </div>
+
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-secondary);" class="glass-card">
+        No products listed in catalog yet.
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<style>
+  .category-grid a:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary-color);
+    box-shadow: 0 8px 16px rgba(255, 62, 108, 0.1);
+  }
+  .product-card {
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+  }
+  .product-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 62, 108, 0.25);
+  }
+  .product-card img:hover {
+    transform: scale(1.05);
+  }
+  .discount-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--primary-color);
+    color: #fff;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    z-index: 2;
+  }
+  .out-of-stock-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+  }
+  .product-name-link:hover {
+    color: var(--primary-color);
+  }
+  @media(max-width: 576px) {
+    .hero-emoji {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  async function addToCart(productId) {
+    try {
+      const res = await fetch('/api/cart', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ productId, quantity: 1 })
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = '/cart';
+      } else {
+        if(res.status === 401) {
+          alert('Please login to start shopping!');
+          window.location.href = '/login';
+        } else {
+          alert(data.error || 'Failed to add item to cart.');
+        }
+      }
+    } catch(err) {
+      alert('Network issue adding item. Try again.');
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

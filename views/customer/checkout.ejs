@@ -1,0 +1,326 @@
+<%- include('../partials/header') %>
+
+<!-- Checkout EJS Page -->
+<h1 style="font-size: 24px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+  <span>💳</span> Secure Checkout
+</h1>
+
+<div class="profile-container">
+  
+  <!-- Left: Addresses & Payment Methods -->
+  <div class="glass-card" style="padding: 20px;">
+    
+    <!-- 1. Select Delivery Address -->
+    <div style="margin-bottom: 30px;">
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between;">
+        <span>📍 1. Delivery Address</span>
+        <a href="/profile" class="nav-btn btn-outline" style="font-size: 12px; padding: 4px 8px;">+ Manage Addresses</a>
+      </h2>
+
+      <% if (addresses && addresses.length > 0) { %>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <% addresses.forEach(addr => { %>
+            <label class="checkout-address-option <%= addr.isDefault ? 'selected' : '' %>" id="addr-label-<%= addr._id %>" style="display: flex; gap: 12px; padding: 15px; border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; background: var(--bg-input);">
+              <input type="radio" name="selectedAddress" value="<%= addr._id %>" <%= addr.isDefault ? 'checked' : '' %> style="margin-top: 4px;" onchange="selectAddress('<%= addr._id %>')">
+              <div>
+                <span class="address-tag" style="margin-bottom: 6px;"><%= addr.title %></span>
+                <div style="font-size: 14px; font-weight: 600;"><%= addr.addressLine1 %></div>
+                <% if(addr.addressLine2) { %>
+                  <div style="font-size: 13px; color: var(--text-secondary);"><%= addr.addressLine2 %></div>
+                <% } %>
+                <div style="font-size: 13px; color: var(--text-secondary);"><%= addr.city %>, <%= addr.state %> - <%= addr.postalCode %></div>
+              </div>
+            </label>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div style="text-align: center; padding: 25px; border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
+          <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">You haven't registered any delivery addresses yet.</p>
+          <a href="/profile" class="nav-btn btn-primary" style="display: inline-block; font-size: 13px;">Add Shipping Address in Profile</a>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- 2. Select Payment Method -->
+    <div style="border-top: 1px solid var(--border-color); padding-top: 25px;">
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 15px;">💳 2. Payment Method</h2>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <!-- Online Payment -->
+        <label class="checkout-payment-option selected" id="payment-label-online" style="display: flex; align-items: center; gap: 12px; padding: 15px; border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; background: var(--bg-input);">
+          <input type="radio" name="selectedPayment" value="razorpay" checked style="width: 18px; height: 18px;" onchange="selectPayment('online')">
+          <div style="font-size: 14px;">
+            <strong>Pay Online (Razorpay)</strong>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">Pay instantly via UPI, Credit/Debit Card, Netbanking or Wallet.</p>
+          </div>
+        </label>
+
+        <!-- Cash on Delivery -->
+        <label class="checkout-payment-option" id="payment-label-cod" style="display: flex; align-items: center; gap: 12px; padding: 15px; border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; background: var(--bg-input);">
+          <input type="radio" name="selectedPayment" value="cod" style="width: 18px; height: 18px;" onchange="selectPayment('cod')">
+          <div style="font-size: 14px;">
+            <strong>Cash on Delivery (COD)</strong>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">Pay cash or scan QR code at your door during delivery.</p>
+          </div>
+        </label>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right: Cart Items & Final Pay Button -->
+  <div class="glass-card" style="padding: 20px; height: fit-content; position: sticky; top: 92px;">
+    <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">Order Summary</h2>
+    
+    <!-- Items list -->
+    <div style="max-height: 200px; overflow-y: auto; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; padding-right: 5px;">
+      <% cart.items.forEach(item => { %>
+        <div style="display: flex; justify-content: space-between; font-size: 13px;">
+          <span style="color: var(--text-secondary); max-width: 180px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">
+            <%= item.product.name %> <strong style="color: var(--text-primary);">x<%= item.quantity %></strong>
+          </span>
+          <span style="font-weight: 600;">₹<%= (item.product.discountPrice > 0 ? item.product.discountPrice : item.product.price) * item.quantity %></span>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- Pricing lines -->
+    <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; border-top: 1px solid var(--border-color); padding-top: 15px; margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between;">
+        <span>Items Subtotal</span>
+        <span id="summary-subtotal">₹0</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; color: var(--secondary-color); display: none;" id="summary-discount-row">
+        <span>Coupon Discount</span>
+        <span id="summary-discount">-₹0</span>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span>Packaging & Handling</span>
+        <span>₹15</span>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span>Delivery Fee</span>
+        <span id="summary-delivery">₹20</span>
+      </div>
+      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 5px 0;">
+      <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 700;">
+        <span>Grand Total</span>
+        <span id="summary-total" style="color: var(--primary-color);">₹0</span>
+      </div>
+    </div>
+
+    <button onclick="submitCheckout()" class="nav-btn btn-success btn-block" style="padding: 14px; font-weight: 700; font-size: 15px;">
+      Complete Purchase ⚡
+    </button>
+  </div>
+
+</div>
+
+<!-- Mock Online Payment Gateway Dialog (CSS Modal) -->
+<div id="mock-payment-modal" style="display: none; position: fixed; top: 0; bottom: 0; left: 0; right: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center;">
+  <div class="glass-card" style="width: 90%; max-width: 400px; padding: 30px; text-align: center; border-color: rgba(255, 62, 108, 0.3);">
+    <h2 style="font-size: 20px; font-weight: 700; color: var(--primary-color); margin-bottom: 10px;">🛡️ Pratyush Mock Pay</h2>
+    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+      Since Razorpay API credentials are not set in the environment, we are executing a simulated sandbox transaction.
+    </p>
+    
+    <div style="background: var(--bg-input); padding: 15px; border-radius: var(--radius-md); font-size: 14px; margin-bottom: 25px; text-align: left;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span>Payable Amount:</span>
+        <strong id="mock-amount">₹0</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span>Mock Card:</span>
+        <strong>•••• •••• •••• 4242</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span>Status:</span>
+        <span style="color: var(--secondary-color); font-weight: 600;">Sandbox Ready</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px;">
+      <button onclick="verifyMockPayment()" class="nav-btn btn-primary" style="flex: 1; justify-content: center;">Authorize Payment</button>
+      <button onclick="closeMockPayment()" class="nav-btn btn-outline" style="flex: 1; justify-content: center;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Load Razorpay script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+  let orderToProcess = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Read cached values from Cart session storage
+    const subtotal = sessionStorage.getItem('checkout_subtotal') || '0';
+    const discount = sessionStorage.getItem('checkout_discount') || '0';
+    const delivery = sessionStorage.getItem('checkout_delivery') || '20';
+    const total = sessionStorage.getItem('checkout_total') || '0';
+    const coupon = sessionStorage.getItem('checkout_coupon') || '';
+
+    document.getElementById('summary-subtotal').innerText = '₹' + subtotal;
+    if (parseInt(discount) > 0) {
+      document.getElementById('summary-discount').innerText = '-₹' + discount;
+      document.getElementById('summary-discount-row').style.display = 'flex';
+    }
+    document.getElementById('summary-delivery').innerText = delivery === '0' ? 'FREE' : '₹' + delivery;
+    document.getElementById('summary-total').innerText = '₹' + total;
+  });
+
+  function selectAddress(addrId) {
+    document.querySelectorAll('.checkout-address-option').forEach(el => el.classList.remove('selected'));
+    document.getElementById(`addr-label-${addrId}`).classList.add('selected');
+  }
+
+  function selectPayment(type) {
+    document.querySelectorAll('.checkout-payment-option').forEach(el => el.classList.remove('selected'));
+    if(type === 'online') {
+      document.getElementById('payment-label-online').classList.add('selected');
+    } else {
+      document.getElementById('payment-label-cod').classList.add('selected');
+    }
+  }
+
+  async function submitCheckout() {
+    const addressInput = document.querySelector('input[name="selectedAddress"]:checked');
+    const paymentInput = document.querySelector('input[name="selectedPayment"]:checked');
+
+    if (!addressInput) {
+      alert('Please add or select a shipping address in your profile to complete checkout.');
+      return;
+    }
+
+    const addressId = addressInput.value;
+    const paymentMethod = paymentInput.value;
+    const couponCode = sessionStorage.getItem('checkout_coupon') || '';
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ addressId, paymentMethod, couponCode })
+      });
+      const data = await res.json();
+
+      if (!data.success) {
+        alert(data.error || 'Failed to place order.');
+        return;
+      }
+
+      // COD checkout complete immediately
+      if (paymentMethod === 'cod') {
+        alert('Order placed successfully via Cash on Delivery!');
+        window.location.href = `/orders/track/${data.orderId}`;
+        return;
+      }
+
+      // Online checkout flows
+      if (paymentMethod === 'razorpay') {
+        orderToProcess = data.orderId;
+        
+        if (data.gateway === 'mock_razorpay') {
+          // Open mock screen
+          document.getElementById('mock-amount').innerText = '₹' + data.amount;
+          document.getElementById('mock-payment-modal').style.display = 'flex';
+        } else if (data.gateway === 'razorpay') {
+          // Trigger Real Razorpay Checkout
+          const options = {
+            key: '<%= razorpayKeyId %>',
+            amount: data.razorpayOrder.amount,
+            currency: data.razorpayOrder.currency,
+            name: 'Pratyush Commerce',
+            description: 'Order Payment',
+            order_id: data.razorpayOrder.id,
+            handler: async function (response) {
+              await verifyRealPayment(response.razorpay_payment_id, response.razorpay_order_id, response.razorpay_signature);
+            },
+            prefill: {
+              name: data.user.name,
+              email: data.user.email,
+              contact: data.user.phone
+            },
+            theme: {
+              color: '#ff3e6c'
+            }
+          };
+          const rzp = new Razorpay(options);
+          rzp.open();
+        }
+      }
+    } catch(err) {
+      alert('Error communicating with checkout server.');
+    }
+  }
+
+  // Real payment validation backend post
+  async function verifyRealPayment(paymentId, orderId, signature) {
+    try {
+      const res = await fetch('/api/orders/verify-payment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          orderId: orderToProcess,
+          razorpayPaymentId: paymentId,
+          razorpayOrderId: orderId,
+          razorpaySignature: signature
+        })
+      });
+      const data = await res.json();
+      if(data.success) {
+        alert('Payment verified and order placed!');
+        window.location.href = `/orders/track/${orderToProcess}`;
+      } else {
+        alert(data.error || 'Payment validation failed.');
+      }
+    } catch(err) {
+      alert('Connection lost during signature check.');
+    }
+  }
+
+  // Mock sandbox payment simulator post
+  async function verifyMockPayment() {
+    try {
+      const res = await fetch('/api/orders/verify-payment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          orderId: orderToProcess,
+          isMock: true
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Mock Payment Authorized successfully!');
+        window.location.href = `/orders/track/${orderToProcess}`;
+      } else {
+        alert(data.error || 'Failed to complete mock verification.');
+      }
+    } catch(err) {
+      alert('Mock service offline.');
+    }
+  }
+
+  function closeMockPayment() {
+    document.getElementById('mock-payment-modal').style.display = 'none';
+  }
+</script>
+
+<style>
+  .checkout-address-option.selected, .checkout-payment-option.selected {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 10px rgba(255, 62, 108, 0.08);
+  }
+</style>
+
+<%- include('../partials/footer') %>

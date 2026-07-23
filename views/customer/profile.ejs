@@ -1,0 +1,209 @@
+<%- include('../partials/header') %>
+
+<div class="profile-container">
+  
+  <!-- Left Sidebar Menu -->
+  <div class="glass-card" style="padding: 20px;">
+    <div style="text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary-gradient); display: flex; align-items: center; justify-content: center; font-size: 32px; color: #fff; margin: 0 auto 12px;">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+      <h3 style="font-size: 18px; font-weight: 600;"><%= user.name %></h3>
+      <p style="font-size: 13px; color: var(--text-secondary); text-transform: capitalize;"><%= user.role %> Account</p>
+    </div>
+    
+    <div class="sidebar-menu">
+      <a href="/profile" class="sidebar-item active">👤 Profile & Addresses</a>
+      <a href="/orders" class="sidebar-item">📦 My Orders</a>
+      <% if (user.role === 'customer') { %>
+        <a href="/wishlist" class="sidebar-item">❤️ Wishlist</a>
+        <a href="/cart" class="sidebar-item">🛒 My Cart</a>
+      <% } %>
+      <a href="/api/auth/logout" class="sidebar-item" style="color: #ef4444;">🚪 Logout</a>
+    </div>
+  </div>
+
+  <!-- Right Profile Details Panel -->
+  <div class="glass-card">
+    <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+      <span>👤</span> Profile Settings
+    </h2>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-danger">❌ <%= error %></div>
+    <% } %>
+    
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success">✅ <%= success %></div>
+    <% } %>
+
+    <!-- Account Details Form -->
+    <form action="/api/users/profile" method="POST" style="margin-bottom: 40px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" class="form-control" value="<%= user.name %>" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address (Read-only)</label>
+          <input type="email" id="email" class="form-control" value="<%= user.email %>" readonly style="opacity: 0.6; cursor: not-allowed;">
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phoneNumber">Phone Number</label>
+          <input type="tel" id="phoneNumber" name="phoneNumber" class="form-control" value="<%= user.phoneNumber || '' %>" required>
+        </div>
+        <div class="form-group" style="display: flex; align-items: flex-end;">
+          <button type="submit" class="nav-btn btn-primary" style="height: 45px; width: 100%; justify-content: center;">Save Profile Changes</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Address Book Section -->
+    <div style="border-top: 1px solid var(--border-color); padding-top: 30px;">
+      <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+        <span>📍 Address Book</span>
+        <button onclick="toggleAddressForm()" class="nav-btn btn-outline" style="font-size: 13px; padding: 6px 12px;">+ Add New Address</button>
+      </h2>
+
+      <!-- Address list grid -->
+      <div class="address-grid">
+        <% if (addresses && addresses.length > 0) { %>
+          <% addresses.forEach(addr => { %>
+            <div class="address-card <%= addr.isDefault ? 'default-address' : '' %>" id="address-<%= addr._id %>">
+              <span class="address-tag"><%= addr.title %></span>
+              
+              <div style="font-size: 14px; margin-bottom: 5px; font-weight: 500; color: var(--text-primary);">
+                <%= addr.addressLine1 %>
+              </div>
+              <% if (addr.addressLine2) { %>
+                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 5px;">
+                  <%= addr.addressLine2 %>
+                </div>
+              <% } %>
+              <div style="font-size: 13px; color: var(--text-secondary);">
+                <%= addr.city %>, <%= addr.state %> - <%= addr.postalCode %>
+              </div>
+              <div style="font-size: 13px; color: var(--text-muted); margin-top: 5px;">
+                <%= addr.country %>
+              </div>
+
+              <div class="address-actions">
+                <% if (!addr.isDefault) { %>
+                  <button class="btn-make-default" onclick="setDefaultAddress('<%= addr._id %>')">Set as Default</button>
+                <% } else { %>
+                  <span style="color: var(--secondary-color); font-size: 13px; font-weight: 600;">✔️ Default Delivery</span>
+                <% } %>
+                <button onclick="deleteAddress('<%= addr._id %>')" style="color: #ef4444; margin-left: auto;">Delete</button>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p style="grid-column: 1/-1; text-align: center; color: var(--text-secondary); padding: 20px; font-size: 14px; background: var(--bg-input); border-radius: var(--radius-md);">
+            No addresses added yet. Add an address to facilitate rapid checkout.
+          </p>
+        <% } %>
+      </div>
+
+      <!-- Add address Form (collapsible) -->
+      <div id="add-address-form-box" class="form-card" style="display: none;">
+        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px; color: var(--primary-color);">Add Delivery Address</h3>
+        <form action="/api/users/addresses" method="POST">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="addr-title">Address Tag (e.g. Home, Office, Gym)</label>
+              <input type="text" id="addr-title" name="title" class="form-control" placeholder="Home" required>
+            </div>
+            <div class="form-group">
+              <label for="addr-line1">Address Line 1</label>
+              <input type="text" id="addr-line1" name="addressLine1" class="form-control" placeholder="House/Flat No., Building Name, Street" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="addr-line2">Address Line 2 (Optional)</label>
+              <input type="text" id="addr-line2" name="addressLine2" class="form-control" placeholder="Landmark, Locality">
+            </div>
+            <div class="form-group">
+              <label for="addr-city">City</label>
+              <input type="text" id="addr-city" name="city" class="form-control" placeholder="Bengaluru" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="addr-state">State</label>
+              <input type="text" id="addr-state" name="state" class="form-control" placeholder="Karnataka" required>
+            </div>
+            <div class="form-group">
+              <label for="addr-postal">Postal / ZIP Code</label>
+              <input type="text" id="addr-postal" name="postalCode" class="form-control" placeholder="560001" required>
+            </div>
+          </div>
+          
+          <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+            <input type="checkbox" id="addr-default" name="isDefault" value="true" style="width: 18px; height: 18px; cursor: pointer;">
+            <label for="addr-default" style="margin-bottom: 0; text-transform: none; font-size: 14px; cursor: pointer;">Make this my default shipping address</label>
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button type="submit" class="nav-btn btn-success">Save Address</button>
+            <button type="button" onclick="toggleAddressForm()" class="nav-btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleAddressForm() {
+    const formBox = document.getElementById('add-address-form-box');
+    formBox.style.display = formBox.style.display === 'none' ? 'block' : 'none';
+    if (formBox.style.display === 'block') {
+      formBox.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  async function setDefaultAddress(addressId) {
+    if(!confirm('Set this address as default for quick commerce deliveries?')) return;
+    try {
+      const res = await fetch(`/api/users/addresses/${addressId}/default`, {
+        method: 'PUT',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.location.reload();
+      } else {
+        alert(data.error || 'Failed to update default address.');
+      }
+    } catch(err) {
+      alert('Error updating default address. Check connection.');
+    }
+  }
+
+  async function deleteAddress(addressId) {
+    if(!confirm('Are you sure you want to delete this address?')) return;
+    try {
+      const res = await fetch(`/api/users/addresses/${addressId}`, {
+        method: 'DELETE',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById(`address-${addressId}`).remove();
+        // If it was default, reload to show new default status
+        window.location.reload();
+      } else {
+        alert(data.error || 'Failed to delete address.');
+      }
+    } catch(err) {
+      alert('Error deleting address. Check connection.');
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

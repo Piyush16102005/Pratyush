@@ -1,0 +1,316 @@
+<%- include('../partials/header') %>
+
+<div class="profile-container">
+  
+  <!-- Left Side Sidebar -->
+  <div class="glass-card" style="padding: 20px;">
+    <div style="text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary-gradient); display: flex; align-items: center; justify-content: center; font-size: 32px; color: #fff; margin: 0 auto 12px;">
+        🛠️
+      </div>
+      <h3 style="font-size: 18px; font-weight: 600;"><%= user.name %></h3>
+      <p style="font-size: 13px; color: var(--text-secondary);">System Admin</p>
+    </div>
+    
+    <div class="sidebar-menu">
+      <a href="/admin/dashboard" class="sidebar-item active">📈 Analytics & Metrics</a>
+      <a href="#users" onclick="scrollToSection('users-section')" class="sidebar-item">👥 Manage Users</a>
+      <a href="#products" onclick="scrollToSection('products-section')" class="sidebar-item">🛒 Browse Products</a>
+      <a href="#coupons" onclick="scrollToSection('coupons-section')" class="sidebar-item">🎫 Coupon Manager</a>
+      <a href="#orders" onclick="scrollToSection('orders-section')" class="sidebar-item">📦 System Orders</a>
+    </div>
+  </div>
+
+  <!-- Right Side panels -->
+  <div>
+    
+    <!-- KPI Analytics Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 35px;">
+      <div class="glass-card" style="padding: 20px; text-align: center;">
+        <div style="font-size: 28px; font-weight: 800; color: var(--accent-color);"><%= metrics.totalUsers %></div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; text-transform: uppercase;">Total Users</div>
+      </div>
+      <div class="glass-card" style="padding: 20px; text-align: center;">
+        <div style="font-size: 28px; font-weight: 800; color: var(--primary-color);"><%= metrics.totalProducts %></div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; text-transform: uppercase;">Listed Items</div>
+      </div>
+      <div class="glass-card" style="padding: 20px; text-align: center;">
+        <div style="font-size: 28px; font-weight: 800; color: #fbbf24;"><%= metrics.totalOrders %></div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; text-transform: uppercase;">All Orders</div>
+      </div>
+      <div class="glass-card" style="padding: 20px; text-align: center;">
+        <div style="font-size: 20px; font-weight: 800; color: var(--secondary-color); line-height: 1.4;">₹<%= metrics.totalSales %></div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; text-transform: uppercase;">Delivered Sales</div>
+      </div>
+    </div>
+
+    <!-- 1. Manage Users -->
+    <div class="glass-card" id="users-section" style="margin-bottom: 35px;">
+      <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">👥 Manage Users</h2>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-secondary); font-weight: 600;">
+              <th style="padding: 12px 10px;">Name</th>
+              <th style="padding: 12px 10px;">Email</th>
+              <th style="padding: 12px 10px;">Role</th>
+              <th style="padding: 12px 10px;">Registration Date</th>
+              <th style="padding: 12px 10px;">Verification Status</th>
+              <th style="padding: 12px 10px; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(usr => { %>
+              <tr style="border-bottom: 1px solid var(--border-color);">
+                <td style="padding: 12px 10px; font-weight: 600;"><%= usr.name %></td>
+                <td style="padding: 12px 10px; color: var(--text-secondary);"><%= usr.email %></td>
+                <td style="padding: 12px 10px; text-transform: capitalize;"><%= usr.role %></td>
+                <td style="padding: 12px 10px; color: var(--text-muted);"><%= new Date(usr.createdAt).toLocaleDateString() %></td>
+                <td style="padding: 12px 10px;">
+                  <%= usr.isVerified ? '🟢 Verified' : '🔴 Pending' %>
+                </td>
+                <td style="padding: 12px 10px; text-align: right;">
+                  <% if (usr._id.toString() !== user._id.toString()) { %>
+                    <button onclick="toggleUserStatus('<%= usr._id %>')" class="nav-btn btn-outline" style="padding: 4px 10px; font-size: 12px; border-color: <%= usr.active ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)' %>; color: <%= usr.active ? '#ef4444' : 'var(--secondary-color)' %>;">
+                      <%= usr.active ? 'Suspend' : 'Activate' %>
+                    </button>
+                  <% } else { %>
+                    <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Current Admin</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. Browse Products -->
+    <div class="glass-card" id="products-section" style="margin-bottom: 35px;">
+      <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">🛒 Browse Products</h2>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-secondary); font-weight: 600;">
+              <th style="padding: 12px 10px;">Item</th>
+              <th style="padding: 12px 10px;">Category</th>
+              <th style="padding: 12px 10px;">Price</th>
+              <th style="padding: 12px 10px;">Stock</th>
+              <th style="padding: 12px 10px;">Merchant / Seller</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (products && products.length > 0) { %>
+              <% products.forEach(prod => { %>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 12px 10px; display: flex; align-items: center; gap: 10px;">
+                    <img src="<%= prod.image %>" alt="<%= prod.name %>" style="width: 35px; height: 35px; object-fit: cover; border-radius: var(--radius-sm);">
+                    <div style="font-weight: 600;"><%= prod.name %></div>
+                  </td>
+                  <td style="padding: 12px 10px;"><%= prod.category.name %></td>
+                  <td style="padding: 12px 10px;">₹<%= prod.discountPrice > 0 ? prod.discountPrice : prod.price %></td>
+                  <td style="padding: 12px 10px;"><%= prod.stock %> <%= prod.unit %></td>
+                  <td style="padding: 12px 10px; color: var(--text-secondary);"><%= prod.seller.name %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" style="padding: 20px; text-align: center; color: var(--text-secondary);">No products listed.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Coupon Manager -->
+    <div class="glass-card" id="coupons-section" style="margin-bottom: 35px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="font-size: 20px; font-weight: 700;">🎫 Coupon Manager</h2>
+        <button onclick="toggleCouponForm()" class="nav-btn btn-success" style="font-size: 13px; padding: 6px 12px;">+ Create Coupon</button>
+      </div>
+
+      <!-- Add Coupon Form (hidden) -->
+      <div id="coupon-form-box" class="form-card" style="display: none; background: var(--bg-input); padding: 20px; border-radius: var(--radius-md); margin-bottom: 25px;">
+        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px; color: var(--primary-color);">Create Promo Code</h3>
+        <form action="/api/admin/coupons" method="POST">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="c-code">Coupon Code (Uppercase)</label>
+              <input type="text" id="c-code" name="code" class="form-control" placeholder="E.G. ZEPTOSAVINGS" style="text-transform: uppercase;" required>
+            </div>
+            <div class="form-group">
+              <label for="c-type">Discount Type</label>
+              <select id="c-type" name="discountType" class="form-control" style="background: var(--bg-card);" required>
+                <option value="percentage">Percentage (%)</option>
+                <option value="flat">Flat Price (₹)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="c-value">Discount Value (e.g. 10 for 10% or 50 for flat ₹50)</label>
+              <input type="number" id="c-value" name="discountValue" class="form-control" placeholder="10" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="c-min">Minimum Cart Subtotal Required (₹)</label>
+              <input type="number" id="c-min" name="minOrderValue" class="form-control" placeholder="150" min="0">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="c-max">Maximum Discount Allowed (₹ - Cap limit for % coupons)</label>
+              <input type="number" id="c-max" name="maxDiscount" class="form-control" placeholder="100">
+            </div>
+            <div class="form-group">
+              <label for="c-expiry">Expiry Date</label>
+              <input type="date" id="c-expiry" name="expiryDate" class="form-control" style="color-scheme: dark;" required>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button type="submit" class="nav-btn btn-success">Save Coupon</button>
+            <button type="button" onclick="toggleCouponForm()" class="nav-btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-secondary); font-weight: 600;">
+              <th style="padding: 12px 10px;">Promo Code</th>
+              <th style="padding: 12px 10px;">Discount Rate</th>
+              <th style="padding: 12px 10px;">Minimum Order Limit</th>
+              <th style="padding: 12px 10px;">Expiry Date</th>
+              <th style="padding: 12px 10px;">Status</th>
+              <th style="padding: 12px 10px; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (coupons && coupons.length > 0) { %>
+              <% coupons.forEach(coup => { %>
+                <tr style="border-bottom: 1px solid var(--border-color);" id="coupon-<%= coup._id %>">
+                  <td style="padding: 12px 10px;"><strong style="color: var(--primary-color);"><%= coup.code %></strong></td>
+                  <td style="padding: 12px 10px;">
+                    <%= coup.discountType === 'percentage' ? coup.discountValue + '%' : '₹' + coup.discountValue %>
+                  </td>
+                  <td style="padding: 12px 10px;">₹<%= coup.minOrderValue %></td>
+                  <td style="padding: 12px 10px; color: var(--text-secondary);"><%= new Date(coup.expiryDate).toLocaleDateString() %></td>
+                  <td style="padding: 12px 10px;">
+                    <% if (coup.isExpired) { %>
+                      <span style="color: #ef4444; font-weight: 600;">Expired</span>
+                    <% } else { %>
+                      <span style="color: var(--secondary-color); font-weight: 600;">Active</span>
+                    <% } %>
+                  </td>
+                  <td style="padding: 12px 10px; text-align: right;">
+                    <button onclick="deleteCoupon('<%= coup._id %>')" class="nav-btn btn-outline" style="padding: 4px 8px; font-size: 12px; border-color: rgba(239, 68, 68, 0.3); color: #ef4444;">Delete</button>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" style="padding: 20px; text-align: center; color: var(--text-secondary);">No promo codes created yet.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. System Orders -->
+    <div class="glass-card" id="orders-section">
+      <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">📦 System Orders</h2>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-secondary); font-weight: 600;">
+              <th style="padding: 12px 10px;">Order ID</th>
+              <th style="padding: 12px 10px;">Customer</th>
+              <th style="padding: 12px 10px;">Total Price</th>
+              <th style="padding: 12px 10px;">Order Status</th>
+              <th style="padding: 12px 10px;">Payment Status</th>
+              <th style="padding: 12px 10px; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (orders && orders.length > 0) { %>
+              <% orders.forEach(ord => { %>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 12px 10px; font-weight: 600;"><%= ord._id %></td>
+                  <td style="padding: 12px 10px;"><%= ord.customer ? ord.customer.name : 'Unknown Customer' %></td>
+                  <td style="padding: 12px 10px; color: var(--primary-color); font-weight: 600;">₹<%= ord.pricing.total %></td>
+                  <td style="padding: 12px 10px; text-transform: uppercase;"><%= ord.orderStatus %></td>
+                  <td style="padding: 12px 10px; text-transform: uppercase;"><%= ord.paymentStatus %></td>
+                  <td style="padding: 12px 10px; text-align: right;">
+                    <a href="/orders/track/<%= ord._id %>" class="nav-btn btn-outline" style="padding: 4px 8px; font-size: 12px;">Track Info</a>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" style="padding: 20px; text-align: center; color: var(--text-secondary);">No orders received in the system.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function toggleCouponForm() {
+    const box = document.getElementById('coupon-form-box');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    if(box.style.display === 'block') {
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  async function toggleUserStatus(userId) {
+    try {
+      const res = await fetch(`/api/admin/users/${userId}/toggle-status`, {
+        method: 'PUT',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if(data.success) {
+        alert(data.message);
+        window.location.reload();
+      } else {
+        alert(data.error || 'Failed to update user status.');
+      }
+    } catch(err) {
+      alert('Error updating status.');
+    }
+  }
+
+  async function deleteCoupon(couponId) {
+    if(!confirm('Permanently delete this coupon code?')) return;
+    try {
+      const res = await fetch(`/api/admin/coupons/${couponId}`, {
+        method: 'DELETE',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if(data.success) {
+        document.getElementById(`coupon-${couponId}`).remove();
+        alert('Coupon deleted successfully!');
+      } else {
+        alert(data.error || 'Failed to delete coupon.');
+      }
+    } catch(err) {
+      alert('Connection error.');
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

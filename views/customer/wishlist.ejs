@@ -1,0 +1,149 @@
+<%- include('../partials/header') %>
+
+<h1 style="font-size: 24px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+  <span>❤️</span> My Wishlist
+</h1>
+
+<div class="glass-card" style="padding: 30px;">
+  <% if (wishlist && wishlist.products && wishlist.products.length > 0) { %>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px;">
+      <% wishlist.products.forEach(prod => { %>
+        <div class="product-card glass-card" id="wishlist-item-<%= prod._id %>" style="display: flex; flex-direction: column; height: 100%; padding: 15px; position: relative;">
+          
+          <!-- Delete button from wishlist -->
+          <button onclick="removeFromWishlist('<%= prod._id %>')" style="position: absolute; top: 10px; right: 10px; z-index: 5; background: rgba(0, 0, 0, 0.5); color: #fff; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            ✕
+          </button>
+
+          <!-- Product Image -->
+          <a href="/products/<%= prod._id %>" style="display: block; position: relative; overflow: hidden; border-radius: var(--radius-md); aspect-ratio: 1; margin-bottom: 15px;">
+            <img src="<%= prod.image %>" alt="<%= prod.name %>" style="width: 100%; height: 100%; object-fit: cover; transition: transform var(--transition-normal);">
+            <% if (prod.stock === 0) { %>
+              <div class="out-of-stock-overlay">Out of Stock</div>
+            <% } %>
+          </a>
+
+          <!-- Details -->
+          <span style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;"><%= prod.unit %></span>
+          <a href="/products/<%= prod._id %>" class="product-name-link" style="display: block; font-size: 15px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 38px;">
+            <%= prod.name %>
+          </a>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px;">
+            <div>
+              <% if (prod.discountPrice > 0) { %>
+                <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);">₹<%= prod.discountPrice %></div>
+                <div style="font-size: 12px; text-decoration: line-through; color: var(--text-muted);">₹<%= prod.price %></div>
+              <% } else { %>
+                <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);">₹<%= prod.price %></div>
+              <% } %>
+            </div>
+
+            <% if (prod.stock > 0) { %>
+              <button onclick="addToCart('<%= prod._id %>')" class="nav-btn btn-success" style="padding: 6px 14px; font-size: 13px;">Add to Cart</button>
+            <% } else { %>
+              <button class="nav-btn btn-outline" style="padding: 6px 14px; font-size: 13px; opacity: 0.5; cursor: not-allowed;" disabled>No Stock</button>
+            <% } %>
+          </div>
+
+        </div>
+      <% }) %>
+    </div>
+
+  <% } else { %>
+    <div style="text-align: center; padding: 40px 20px; color: var(--text-secondary);">
+      <div style="font-size: 50px; margin-bottom: 15px;">❤️</div>
+      <h3>Your wishlist is empty</h3>
+      <p style="font-size: 14px; color: var(--text-muted); margin-top: 5px;">Save items you love to access them easily at any time.</p>
+      <a href="/products" class="nav-btn btn-primary" style="margin-top: 20px; display: inline-block;">Browse Catalog</a>
+    </div>
+  <% } %>
+</div>
+
+<style>
+  .product-card {
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+  }
+  .product-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 62, 108, 0.25);
+  }
+  .product-card img:hover {
+    transform: scale(1.05);
+  }
+  .product-name-link:hover {
+    color: var(--primary-color);
+  }
+  .out-of-stock-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+  }
+</style>
+
+<script>
+  async function removeFromWishlist(productId) {
+    try {
+      const res = await fetch('/api/wishlist', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ productId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById(`wishlist-item-${productId}`).remove();
+        // Check if list became empty
+        const remainingItems = document.querySelectorAll('[id^="wishlist-item-"]');
+        if (remainingItems.length === 0) {
+          window.location.reload();
+        }
+      } else {
+        alert(data.error || 'Failed to remove from wishlist.');
+      }
+    } catch (err) {
+      alert('Error updating wishlist.');
+    }
+  }
+
+  async function addToCart(productId) {
+    try {
+      const res = await fetch('/api/cart', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ productId, quantity: 1 })
+      });
+      const data = await res.json();
+      if (data.success) {
+        const badge = document.getElementById('cart-badge');
+        if (badge) {
+          let currentCount = parseInt(badge.innerText) || 0;
+          badge.innerText = currentCount + 1;
+        }
+        alert('Added to cart!');
+      } else {
+        alert(data.error || 'Failed to add item to cart.');
+      }
+    } catch(err) {
+      alert('Error connecting to shopping cart.');
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

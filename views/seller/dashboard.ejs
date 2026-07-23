@@ -1,0 +1,286 @@
+<%- include('../partials/header') %>
+
+<div class="profile-container">
+  
+  <!-- Left Seller Dashboard Menu -->
+  <div class="glass-card" style="padding: 20px;">
+    <div style="text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--secondary-gradient); display: flex; align-items: center; justify-content: center; font-size: 32px; color: #fff; margin: 0 auto 12px;">
+        🏪
+      </div>
+      <h3 style="font-size: 18px; font-weight: 600;"><%= user.name %></h3>
+      <p style="font-size: 13px; color: var(--text-secondary);">Store Merchant</p>
+    </div>
+    
+    <div class="sidebar-menu">
+      <a href="/seller/dashboard" class="sidebar-item active">📈 Shop Performance</a>
+      <a href="#inventory" onclick="scrollToSection('inventory-section')" class="sidebar-item">📦 Stock Inventory</a>
+      <a href="#orders" onclick="scrollToSection('orders-section')" class="sidebar-item">🛒 Store Orders</a>
+      <a href="/profile" class="sidebar-item">👤 Profile & Account</a>
+    </div>
+  </div>
+
+  <!-- Right Dashboard Content -->
+  <div>
+    
+    <!-- KPI Analytics Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px;">
+      <div class="glass-card" style="padding: 20px; text-align: center;">
+        <div style="font-size: 28px; font-weight: 800; color: var(--primary-color);"><%= metrics.totalProducts %></div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; text-transform: uppercase;">Total Products</div>
+      </div>
+      <div class="glass-card" style="padding: 20px; text-align: center;">
+        <div style="font-size: 28px; font-weight: 800; color: #fbbf24;"><%= metrics.lowStockCount %></div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; text-transform: uppercase;">Low Stock Warning</div>
+      </div>
+      <div class="glass-card" style="padding: 20px; text-align: center;">
+        <div style="font-size: 28px; font-weight: 800; color: #ef4444;"><%= metrics.outOfStockCount %></div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; text-transform: uppercase;">Out of Stock</div>
+      </div>
+      <div class="glass-card" style="padding: 20px; text-align: center;">
+        <div style="font-size: 20px; font-weight: 800; color: var(--secondary-color); line-height: 1.4;">₹<%= metrics.totalValuation %></div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; text-transform: uppercase;">Stock Valuation</div>
+      </div>
+    </div>
+
+    <!-- Product Inventory Table -->
+    <div class="glass-card" id="inventory-section" style="margin-bottom: 35px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="font-size: 20px; font-weight: 700;">📦 Product Inventory</h2>
+        <button onclick="openCreateProductForm()" class="nav-btn btn-success" style="font-size: 13px; padding: 6px 12px;">+ Add New Product</button>
+      </div>
+
+      <!-- Add / Edit Product Dynamic Form Form (hidden) -->
+      <div id="product-form-box" class="form-card" style="display: none; background: var(--bg-input); padding: 20px; border-radius: var(--radius-md); margin-bottom: 25px;">
+        <h3 id="form-title" style="font-size: 16px; font-weight: 600; margin-bottom: 20px; color: var(--primary-color);">Create New Listing</h3>
+        
+        <form id="product-form" onsubmit="handleProductFormSubmit(event)" enctype="multipart/form-data">
+          <input type="hidden" id="prod-id" name="id">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="prod-name">Product Title</label>
+              <input type="text" id="prod-name" name="name" class="form-control" placeholder="Aashirvaad Shudh Chakki Atta" required>
+            </div>
+            <div class="form-group">
+              <label for="prod-category">Product Category</label>
+              <select id="prod-category" name="categoryId" class="form-control" style="background: var(--bg-card);" required>
+                <% categories.forEach(cat => { %>
+                  <option value="<%= cat._id %>"><%= cat.name %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-description">Product Description</label>
+            <textarea id="prod-description" name="description" rows="3" class="form-control" placeholder="Detailed product specifications, shelf life, ingredients, etc." required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="prod-price">MRP Price (₹)</label>
+              <input type="number" id="prod-price" name="price" class="form-control" placeholder="100" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="prod-discount">Selling / Discounted Price (₹ - Optional)</label>
+              <input type="number" id="prod-discount" name="discountPrice" class="form-control" placeholder="85" min="0">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="prod-stock">Initial Stock Quantity</label>
+              <input type="number" id="prod-stock" name="stock" class="form-control" placeholder="50" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="prod-unit">Packaging Unit (e.g. 5kg, 1L, 10 units)</label>
+              <input type="text" id="prod-unit" name="unit" class="form-control" placeholder="5 kg" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-image">Product Image File</label>
+            <input type="file" id="prod-image" name="image" class="form-control" accept="image/*">
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Upload a clear square picture. Max size: 5MB.</p>
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button type="submit" class="nav-btn btn-success" id="form-submit-btn">Save Product</button>
+            <button type="button" onclick="closeProductForm()" class="nav-btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Datatable -->
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-secondary); font-weight: 600;">
+              <th style="padding: 12px 10px;">Item</th>
+              <th style="padding: 12px 10px;">Category</th>
+              <th style="padding: 12px 10px;">Price</th>
+              <th style="padding: 12px 10px;">Stock</th>
+              <th style="padding: 12px 10px;">Unit</th>
+              <th style="padding: 12px 10px; text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (products && products.length > 0) { %>
+              <% products.forEach(prod => { %>
+                <tr style="border-bottom: 1px solid var(--border-color); transition: background-color var(--transition-fast);" onmouseover="this.style.backgroundColor='var(--bg-input)'" onmouseout="this.style.backgroundColor='transparent'">
+                  <td style="padding: 12px 10px; display: flex; align-items: center; gap: 10px;">
+                    <img src="<%= prod.image %>" alt="<%= prod.name %>" style="width: 40px; height: 40px; object-fit: cover; border-radius: var(--radius-sm);">
+                    <div style="font-weight: 600;"><%= prod.name %></div>
+                  </td>
+                  <td style="padding: 12px 10px; color: var(--text-secondary);"><%= prod.category.name %></td>
+                  <td style="padding: 12px 10px;">
+                    <% if (prod.hasDiscount) { %>
+                      <strong style="color: var(--secondary-color);">₹<%= prod.discountPrice %></strong>
+                      <span style="text-decoration: line-through; color: var(--text-muted); font-size: 11px; margin-left: 4px;">₹<%= prod.price %></span>
+                    <% } else { %>
+                      <strong>₹<%= prod.price %></strong>
+                    <% } %>
+                  </td>
+                  <td style="padding: 12px 10px;">
+                    <% if (prod.stock === 0) { %>
+                      <span style="background: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 2px 8px; border-radius: 20px; font-size: 12px; font-weight: 600;">Out of Stock</span>
+                    <% } else if (prod.stock <= 5) { %>
+                      <span style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; padding: 2px 8px; border-radius: 20px; font-size: 12px; font-weight: 600;"><%= prod.stock %> units</span>
+                    <% } else { %>
+                      <span style="background: rgba(16, 185, 129, 0.15); color: var(--secondary-color); padding: 2px 8px; border-radius: 20px; font-size: 12px; font-weight: 600;"><%= prod.stock %> units</span>
+                    <% } %>
+                  </td>
+                  <td style="padding: 12px 10px; color: var(--text-secondary);"><%= prod.unit %></td>
+                  <td style="padding: 12px 10px; text-align: right;">
+                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                      <button onclick="editProduct('<%= JSON.stringify(prod) %>')" class="nav-btn btn-outline" style="padding: 4px 8px; font-size: 12px;">Edit</button>
+                      <button onclick="deleteProduct('<%= prod._id %>')" class="nav-btn btn-outline" style="padding: 4px 8px; font-size: 12px; border-color: rgba(239, 68, 68, 0.3); color: #ef4444;">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                  No products listed yet. Click "+ Add New Product" to begin building your store catalog.
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Active Store Orders Section -->
+    <div class="glass-card" id="orders-section">
+      <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">🛒 Active Store Orders</h2>
+      <p style="font-size: 14px; color: var(--text-secondary); text-align: center; padding: 30px; background: var(--bg-input); border-radius: var(--radius-md);">
+        No customer orders received yet. Active store orders will appear here automatically when users complete checkouts.
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function openCreateProductForm() {
+    // Reset form
+    document.getElementById('product-form').reset();
+    document.getElementById('prod-id').value = '';
+    document.getElementById('prod-image').setAttribute('required', 'true');
+    
+    document.getElementById('form-title').innerText = 'Create New Listing';
+    document.getElementById('form-submit-btn').innerText = 'Save Product';
+    
+    document.getElementById('product-form-box').style.display = 'block';
+    document.getElementById('product-form-box').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function closeProductForm() {
+    document.getElementById('product-form-box').style.display = 'none';
+  }
+
+  function editProduct(productJson) {
+    const product = JSON.parse(productJson);
+    
+    document.getElementById('prod-id').value = product._id;
+    document.getElementById('prod-name').value = product.name;
+    document.getElementById('prod-category').value = product.category._id;
+    document.getElementById('prod-description').value = product.description;
+    document.getElementById('prod-price').value = product.price;
+    document.getElementById('prod-discount').value = product.discountPrice || '';
+    document.getElementById('prod-stock').value = product.stock;
+    document.getElementById('prod-unit').value = product.unit;
+    
+    // Image is optional during editing
+    document.getElementById('prod-image').removeAttribute('required');
+
+    document.getElementById('form-title').innerText = 'Edit Product Listing';
+    document.getElementById('form-submit-btn').innerText = 'Update Product';
+    
+    document.getElementById('product-form-box').style.display = 'block';
+    document.getElementById('product-form-box').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  async function handleProductFormSubmit(e) {
+    e.preventDefault();
+    const id = document.getElementById('prod-id').value;
+    const form = document.getElementById('product-form');
+    const formData = new FormData(form);
+
+    const isEdit = !!id;
+    const url = isEdit ? `/api/seller/products/${id}` : '/api/seller/products';
+    const method = isEdit ? 'PUT' : 'POST';
+
+    try {
+      const res = await fetch(url, {
+        method: method,
+        headers: {
+          'Accept': 'application/json'
+        },
+        body: formData
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        alert(data.message);
+        window.location.reload();
+      } else {
+        alert(data.error || 'Failed to save product listing');
+      }
+    } catch(err) {
+      alert('Error connecting to backend API');
+    }
+  }
+
+  async function deleteProduct(productId) {
+    if(!confirm('Are you sure you want to delete this listing permanently? This cannot be undone.')) return;
+    
+    try {
+      const res = await fetch(`/api/seller/products/${productId}`, {
+        method: 'DELETE',
+        headers: {
+          'Accept': 'application/json'
+        }
+      });
+      const data = await res.json();
+      
+      if(data.success) {
+        alert('Product deleted successfully');
+        window.location.reload();
+      } else {
+        alert(data.error || 'Failed to delete product');
+      }
+    } catch(err) {
+      alert('Error contacting server API');
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

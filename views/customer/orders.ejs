@@ -1,0 +1,117 @@
+<%- include('../partials/header') %>
+
+<div class="profile-container">
+  
+  <!-- Left Profile/Dashboard Menu -->
+  <div class="glass-card" style="padding: 20px;">
+    <div style="text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary-gradient); display: flex; align-items: center; justify-content: center; font-size: 32px; color: #fff; margin: 0 auto 12px;">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+      <h3 style="font-size: 18px; font-weight: 600;"><%= user.name %></h3>
+      <p style="font-size: 13px; color: var(--text-secondary); text-transform: capitalize;"><%= user.role %> Account</p>
+    </div>
+    
+    <div class="sidebar-menu">
+      <a href="/profile" class="sidebar-item">👤 Profile & Addresses</a>
+      <a href="/orders" class="sidebar-item active">📦 My Orders</a>
+      <% if (user.role === 'customer') { %>
+        <a href="/wishlist" class="sidebar-item">❤️ Wishlist</a>
+        <a href="/cart" class="sidebar-item">🛒 My Cart</a>
+      <% } %>
+      <a href="/api/auth/logout" class="sidebar-item" style="color: #ef4444;">🚪 Logout</a>
+    </div>
+  </div>
+
+  <!-- Right: Orders History Panel -->
+  <div class="glass-card">
+    <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+      <span>📦</span> Order History
+    </h2>
+
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <% if (orders && orders.length > 0) { %>
+        <% orders.forEach(order => { %>
+          <div class="order-history-card" style="border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-input); padding: 20px; transition: all var(--transition-fast);">
+            
+            <!-- Order Header status details -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; font-size: 13px;">
+              <div>
+                <strong style="color: var(--text-primary); display: block; font-size: 14px;">Order #<%= order._id %></strong>
+                <span style="color: var(--text-muted);">Placed on <%= new Date(order.createdAt).toLocaleDateString() %></span>
+              </div>
+              <div style="text-align: right;">
+                <span class="order-status-tag status-<%= order.orderStatus %>" style="display: inline-block; padding: 4px 10px; border-radius: 20px; font-weight: 600; font-size: 12px; text-transform: uppercase;">
+                  <%= order.orderStatus %>
+                </span>
+                <span style="display: block; color: var(--text-muted); margin-top: 4px; font-size: 11px;">Paid via <%= order.paymentMethod.toUpperCase() %></span>
+              </div>
+            </div>
+
+            <!-- Product Items details -->
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <!-- Product thumbnails preview -->
+                <div style="display: flex; gap: 6px;">
+                  <% order.items.slice(0, 3).forEach(item => { %>
+                    <img src="<%= item.product.image %>" alt="<%= item.product.name %>" style="width: 45px; height: 45px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color);" title="<%= item.product.name %> x<%= item.quantity %>">
+                  <% }) %>
+                  <% if (order.items.length > 3) { %>
+                    <div style="width: 45px; height: 45px; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: var(--text-secondary);">
+                      +<%= order.items.length - 3 %>
+                    </div>
+                  <% } %>
+                </div>
+                
+                <div style="font-size: 13px; color: var(--text-secondary);">
+                  <%= order.items.length %> <%= order.items.length === 1 ? 'item' : 'items' %> ordered
+                </div>
+              </div>
+
+              <!-- Price & Tracking CTA -->
+              <div style="text-align: right; display: flex; flex-direction: column; gap: 10px; align-items: flex-end;">
+                <strong style="font-size: 18px; color: var(--primary-color);">₹<%= order.pricing.total %></strong>
+                <a href="/orders/track/<%= order._id %>" class="nav-btn btn-primary" style="font-size: 12px; padding: 6px 14px; font-weight: 600;">Track Order</a>
+              </div>
+            </div>
+
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p style="text-align: center; color: var(--text-secondary); padding: 40px; font-size: 14px; background: var(--bg-input); border-radius: var(--radius-md);">
+          You haven't placed any quick commerce orders yet.
+        </p>
+      <% } %>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  .order-history-card:hover {
+    border-color: var(--text-secondary) !important;
+    box-shadow: var(--shadow-sm);
+  }
+  .order-status-tag.status-placed {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+  }
+  .order-status-tag.status-processing {
+    background: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
+  }
+  .order-status-tag.status-out-for-delivery {
+    background: rgba(167, 139, 250, 0.15);
+    color: #a78bfa;
+  }
+  .order-status-tag.status-delivered {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--secondary-color);
+  }
+  .order-status-tag.status-cancelled {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+  }
+</style>
+
+<%- include('../partials/footer') %>

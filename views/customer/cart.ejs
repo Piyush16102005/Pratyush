@@ -1,0 +1,365 @@
+<%- include('../partials/header') %>
+
+<h1 style="font-size: 24px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+  <span>🛒</span> Shopping Cart
+</h1>
+
+<div class="profile-container">
+  
+  <!-- Left: Cart Items List -->
+  <div class="glass-card" style="padding: 20px;">
+    <% if (cart && cart.items && cart.items.length > 0) { %>
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <% cart.items.forEach(item => { %>
+          <% const prod = item.product; %>
+          <div class="cart-item-row" id="cart-item-<%= prod._id %>" style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+            
+            <!-- Item Info -->
+            <div style="display: flex; align-items: flex-start; gap: 15px; flex: 1;">
+              <img src="<%= prod.image %>" alt="<%= prod.name %>" style="width: 80px; height: 80px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              <div style="display: flex; flex-direction: column; gap: 3px;">
+                <a href="/products/<%= prod._id %>" style="font-weight: 700; font-size: 15px; display: block;" class="product-name-link">
+                  <%= prod.name %>
+                </a>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                  <span style="font-size: 11px; background: var(--bg-input); padding: 2px 6px; border-radius: var(--radius-sm); color: var(--primary-color); font-weight: 600;">
+                    <%= prod.category ? prod.category.name : 'Category' %>
+                  </span>
+                  <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;"><%= prod.unit %></span>
+                </div>
+                <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.4; margin: 4px 0 2px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                  <%= prod.description %>
+                </p>
+                <span style="font-size: 11px; color: var(--text-muted);">
+                  Sold by: <strong><%= prod.seller ? prod.seller.name : 'Merchant Store' %></strong>
+                </span>
+                
+                <div style="margin-top: 5px;">
+                  <% if (prod.discountPrice > 0) { %>
+                    <strong style="color: var(--secondary-color); font-size: 15px;">₹<%= prod.discountPrice %></strong>
+                    <span style="text-decoration: line-through; color: var(--text-muted); font-size: 12px; margin-left: 5px;">₹<%= prod.price %></span>
+                  <% } else { %>
+                    <strong style="font-size: 15px;">₹<%= prod.price %></strong>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quantity controls -->
+            <div style="display: flex; align-items: center; gap: 10px; margin: 0 20px;">
+              <button onclick="updateQty('<%= prod._id %>', <%= item.quantity - 1 %>)" class="qty-btn">-</button>
+              <span id="qty-<%= prod._id %>" style="font-weight: 700; font-size: 15px; width: 20px; text-align: center;"><%= item.quantity %></span>
+              <button onclick="updateQty('<%= prod._id %>', <%= item.quantity + 1 %>)" class="qty-btn">+</button>
+            </div>
+
+            <!-- Total price for item -->
+            <div style="text-align: right; min-width: 90px;">
+              <strong style="font-size: 16px;" id="subtotal-<%= prod._id %>">
+                ₹<%= (prod.discountPrice > 0 ? prod.discountPrice : prod.price) * item.quantity %>
+              </strong>
+              <button onclick="removeItem('<%= prod._id %>')" style="display: block; background: none; border: none; color: #ef4444; font-size: 12px; font-weight: 500; cursor: pointer; margin-top: 5px; margin-left: auto;">
+                Remove
+              </button>
+            </div>
+
+          </div>
+        <% }) %>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+        <a href="/products" class="nav-btn btn-outline" style="font-size: 13px;">← Keep Shopping</a>
+        <button onclick="clearCart()" class="nav-btn btn-outline" style="border-color: rgba(239, 68, 68, 0.3); color: #ef4444; font-size: 13px;">Clear Cart</button>
+      </div>
+
+    <% } else { %>
+      <div style="text-align: center; padding: 40px 20px; color: var(--text-secondary);">
+        <div style="font-size: 50px; margin-bottom: 15px;">🛒</div>
+        <h3>Your shopping cart is empty</h3>
+        <p style="font-size: 14px; color: var(--text-muted); margin-top: 5px;">Explore our categories and add products to start checkout!</p>
+        <a href="/products" class="nav-btn btn-primary" style="margin-top: 20px; display: inline-block;">Shop Fresh Products</a>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Right: Cart Summary Panel -->
+  <div class="glass-card" style="padding: 20px; position: sticky; top: 92px;">
+    <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">Bill Summary</h2>
+    
+    <% if (cart && cart.items && cart.items.length > 0) { %>
+      <!-- Delivery Time Info Card -->
+      <div class="glass-card" style="padding: 15px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.05); border-radius: var(--radius-md);">
+        <span style="font-size: 24px;">⚡</span>
+        <div>
+          <div style="font-weight: 700; font-size: 14px; color: var(--secondary-color);">Delivery in 10-15 Minutes</div>
+          <div style="font-size: 11px; color: var(--text-secondary);">Your order is prepared and dispatched instantly!</div>
+        </div>
+      </div>
+
+      <!-- Prices lines -->
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px;">
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: var(--text-secondary);">Items Subtotal</span>
+          <span id="bill-subtotal" style="font-weight: 600;">₹0</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; color: var(--secondary-color); display: none;" id="bill-discount-row">
+          <span>Coupon Discount</span>
+          <span id="bill-discount">-₹0</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: var(--text-secondary);">Packaging & Handling</span>
+          <span style="font-weight: 600;">₹15</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: var(--text-secondary);">Delivery Partner Fee</span>
+          <span id="bill-delivery" style="font-weight: 600;">₹20</span>
+        </div>
+        
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 5px 0;">
+
+        <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 700;">
+          <span>To Pay</span>
+          <span id="bill-total" style="color: var(--primary-color);">₹0</span>
+        </div>
+      </div>
+
+      <!-- Coupon section -->
+      <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+        <label for="coupon-code" style="display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">Apply Promo Coupon</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="coupon-code" class="form-control" placeholder="E.G. FRESH10" style="padding: 10px; text-transform: uppercase;">
+          <button onclick="applyCoupon()" class="nav-btn btn-primary" style="padding: 10px 15px; font-size: 13px;">Apply</button>
+        </div>
+        
+        <!-- Quick Coupon Apply Links -->
+        <div style="margin-top: 8px; font-size: 11px; color: var(--text-secondary); line-height: 1.4;">
+          Available Coupons: 
+          <span style="cursor: pointer; text-decoration: underline; color: var(--primary-color); font-weight: 700; margin-right: 6px;" onclick="document.getElementById('coupon-code').value='FRESH50'; applyCoupon();">FRESH50</span> (50% Off),
+          <span style="cursor: pointer; text-decoration: underline; color: var(--primary-color); font-weight: 700; margin-right: 6px;" onclick="document.getElementById('coupon-code').value='SAVE20'; applyCoupon();">SAVE20</span> (Flat ₹20),
+          <span style="cursor: pointer; text-decoration: underline; color: var(--primary-color); font-weight: 700;" onclick="document.getElementById('coupon-code').value='WELCOME10'; applyCoupon();">WELCOME10</span> (10% Off)
+        </div>
+
+        <div id="coupon-feedback" style="font-size: 13px; margin-top: 8px; font-weight: 500; display: none;"></div>
+      </div>
+
+      <a href="/checkout" class="nav-btn btn-success btn-block" style="margin-top: 30px; padding: 14px; font-weight: 700; font-size: 15px;">
+        Proceed to Checkout 💳
+      </a>
+
+    <% } else { %>
+      <p style="font-size: 14px; color: var(--text-secondary); text-align: center; padding: 20px;">
+        Add items to cart to calculate totals.
+      </p>
+    <% } %>
+  </div>
+
+</div>
+
+<style>
+  .qty-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+  }
+  .qty-btn:hover {
+    background: var(--primary-gradient);
+    color: #fff;
+    border-color: transparent;
+  }
+</style>
+
+<script>
+  let activeCoupon = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    recalculateBill();
+  });
+
+  function recalculateBill() {
+    const rows = document.querySelectorAll('[id^="subtotal-"]');
+    let subtotal = 0;
+    
+    rows.forEach(row => {
+      const priceText = row.innerText.replace('₹', '');
+      subtotal += parseInt(priceText) || 0;
+    });
+
+    const subtotalEl = document.getElementById('bill-subtotal');
+    if (!subtotalEl) return;
+    
+    subtotalEl.innerText = '₹' + subtotal;
+
+    let discount = 0;
+    if (activeCoupon) {
+      if (activeCoupon.discountType === 'percentage') {
+        discount = (subtotal * activeCoupon.discountValue) / 100;
+      } else {
+        discount = activeCoupon.discountValue;
+      }
+      discount = Math.round(discount);
+      document.getElementById('bill-discount').innerText = '-₹' + discount;
+      document.getElementById('bill-discount-row').style.display = 'flex';
+    } else {
+      document.getElementById('bill-discount-row').style.display = 'none';
+    }
+
+    const packaging = 15;
+    const delivery = subtotal > 200 ? 0 : 20;
+    document.getElementById('bill-delivery').innerText = delivery === 0 ? 'FREE' : '₹' + delivery;
+    
+    let total = subtotal - discount + packaging + delivery;
+    if (total < 0) total = 0;
+    
+    document.getElementById('bill-total').innerText = '₹' + total;
+    
+    // Save details to sessionStorage to reuse during checkout
+    sessionStorage.setItem('checkout_subtotal', subtotal);
+    sessionStorage.setItem('checkout_discount', discount);
+    sessionStorage.setItem('checkout_delivery', delivery);
+    sessionStorage.setItem('checkout_total', total);
+    sessionStorage.setItem('checkout_coupon', activeCoupon ? activeCoupon.code : '');
+  }
+
+  async function updateQty(productId, newQty) {
+    try {
+      const res = await fetch(`/api/cart/${productId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ quantity: newQty })
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        if (newQty <= 0) {
+          document.getElementById(`cart-item-${productId}`).remove();
+          // Reload if cart becomes empty
+          if (data.cart.items.length === 0) {
+            window.location.reload();
+            return;
+          }
+        } else {
+          document.getElementById(`qty-${productId}`).innerText = newQty;
+          // Find item in data
+          const item = data.cart.items.find(i => i.product._id === productId);
+          const pPrice = item.product.discountPrice > 0 ? item.product.discountPrice : item.product.price;
+          document.getElementById(`subtotal-${productId}`).innerText = '₹' + (pPrice * newQty);
+        }
+        recalculateBill();
+        // Update header count badge
+        updateHeaderBadge(data.cart.items);
+      } else {
+        alert(data.error || 'Failed to update quantity.');
+      }
+    } catch(err) {
+      alert('Error updating cart details.');
+    }
+  }
+
+  async function removeItem(productId) {
+    if(!confirm('Remove this product from your cart?')) return;
+    try {
+      const res = await fetch(`/api/cart/${productId}`, {
+        method: 'DELETE',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if(data.success) {
+        document.getElementById(`cart-item-${productId}`).remove();
+        if (data.cart.items.length === 0) {
+          window.location.reload();
+          return;
+        }
+        recalculateBill();
+        updateHeaderBadge(data.cart.items);
+      }
+    } catch(err) {
+      alert('Error clearing cart item.');
+    }
+  }
+
+  async function clearCart() {
+    if(!confirm('Are you sure you want to clear your cart?')) return;
+    try {
+      const res = await fetch('/api/cart', {
+        method: 'DELETE',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if(data.success) {
+        window.location.reload();
+      }
+    } catch(err) {
+      alert('Error clearing cart.');
+    }
+  }
+
+  async function applyCoupon() {
+    const code = document.getElementById('coupon-code').value.trim();
+    const feedback = document.getElementById('coupon-feedback');
+    const subtotalText = document.getElementById('bill-subtotal').innerText.replace('₹', '');
+    const subtotal = parseInt(subtotalText) || 0;
+
+    if (!code) {
+      feedback.style.color = '#ef4444';
+      feedback.innerText = 'Please enter a coupon code first.';
+      feedback.style.display = 'block';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ code, subtotal })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        activeCoupon = data.coupon;
+        feedback.style.color = 'var(--secondary-color)';
+        feedback.innerText = `Coupon "${data.coupon.code}" applied! You saved ₹${data.coupon.discountAmount}`;
+        feedback.style.display = 'block';
+        recalculateBill();
+      } else {
+        activeCoupon = null;
+        feedback.style.color = '#ef4444';
+        feedback.innerText = data.error || 'Invalid Coupon Code';
+        feedback.style.display = 'block';
+        recalculateBill();
+      }
+    } catch(err) {
+      feedback.style.color = '#ef4444';
+      feedback.innerText = 'Network error checking coupon.';
+      feedback.style.display = 'block';
+    }
+  }
+
+  function updateHeaderBadge(items) {
+    const badge = document.getElementById('cart-badge');
+    if (badge) {
+      let count = 0;
+      items.forEach(i => count += i.quantity);
+      badge.innerText = count;
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

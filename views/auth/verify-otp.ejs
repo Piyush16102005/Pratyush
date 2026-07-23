@@ -1,0 +1,132 @@
+<%- include('../partials/header') %>
+
+<div class="auth-wrapper glass-card">
+  <div class="auth-header">
+    <h1 class="auth-title">Verify Email</h1>
+    <p class="auth-subtitle">We sent a 6-digit OTP to your email: <br><strong id="display-email"><%= typeof email !== 'undefined' ? email : '' %></strong></p>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-danger" id="error-alert">❌ <%= error %></div>
+  <% } else { %>
+    <div class="alert alert-danger" id="error-alert" style="display: none;"></div>
+  <% } %>
+  
+  <div class="alert alert-success" id="success-alert" style="display: none;"></div>
+
+  <form action="/api/auth/verify-otp" method="POST" id="otp-form">
+    <!-- Email parameter -->
+    <input type="hidden" name="email" id="email-hidden" value="<%= typeof email !== 'undefined' ? email : '' %>">
+
+    <div class="form-group" style="text-align: center;">
+      <label for="code" style="text-align: center;">6-Digit Code</label>
+      <input type="text" name="code" id="code" class="form-control" placeholder="123456" maxlength="6" pattern="\d{6}" style="letter-spacing: 0.5em; text-align: center; font-size: 20px; font-weight: bold;" required autofocus>
+    </div>
+
+    <button type="submit" class="nav-btn btn-primary btn-block" style="margin-top: 10px;">Verify Code</button>
+  </form>
+
+  <div class="auth-footer">
+    Didn't receive code? <a href="#" id="resend-link">Resend OTP</a>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Read email from URL query param if not injected directly
+    const urlParams = new URLSearchParams(window.location.search);
+    const emailParam = urlParams.get('email');
+    const devOtpParam = urlParams.get('dev_otp');
+    
+    const hiddenEmail = document.getElementById('email-hidden');
+    const displayEmail = document.getElementById('display-email');
+    
+    if (emailParam && !hiddenEmail.value) {
+      hiddenEmail.value = emailParam;
+      displayEmail.textContent = emailParam;
+    }
+
+    // Function to render/update development OTP banner
+    function showDevOtpBanner(otp) {
+      let devBanner = document.getElementById('dev-otp-banner');
+      if (!devBanner) {
+        devBanner = document.createElement('div');
+        devBanner.id = 'dev-otp-banner';
+        devBanner.style.background = 'rgba(59, 130, 246, 0.15)';
+        devBanner.style.border = '1px solid rgba(59, 130, 246, 0.4)';
+        devBanner.style.color = '#2563eb';
+        devBanner.style.padding = '12px 15px';
+        devBanner.style.borderRadius = 'var(--radius-md)';
+        devBanner.style.marginBottom = '20px';
+        devBanner.style.fontSize = '14px';
+        devBanner.style.fontWeight = '600';
+        devBanner.style.textAlign = 'center';
+        devBanner.style.lineHeight = '1.5';
+        
+        const form = document.getElementById('otp-form');
+        form.parentNode.insertBefore(devBanner, form);
+      }
+      devBanner.innerHTML = `⚠️ [Development Mode]<br>E-mail SMTP is not configured in .env.<br>Your verification OTP is: <strong style="font-size: 20px; color: var(--primary-color); display: block; margin-top: 4px; letter-spacing: 0.1em;">${otp}</strong>`;
+    }
+
+    if (devOtpParam) {
+      showDevOtpBanner(devOtpParam);
+    }
+
+    const resendLink = document.getElementById('resend-link');
+    const successAlert = document.getElementById('success-alert');
+    const errorAlert = document.getElementById('error-alert');
+
+    resendLink.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = hiddenEmail.value;
+      
+      if (!email) {
+        errorAlert.textContent = "❌ Missing email address to resend OTP.";
+        errorAlert.style.display = 'block';
+        return;
+      }
+
+      resendLink.style.pointerEvents = 'none';
+      resendLink.style.opacity = '0.5';
+      resendLink.textContent = 'Sending...';
+
+      try {
+        const res = await fetch('/api/auth/resend-otp', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          successAlert.textContent = "✅ " + data.message;
+          successAlert.style.display = 'block';
+          errorAlert.style.display = 'none';
+          
+          if (data.dev_otp) {
+            showDevOtpBanner(data.dev_otp);
+          }
+        } else {
+          errorAlert.textContent = "❌ " + (data.error || 'Failed to resend OTP.');
+          errorAlert.style.display = 'block';
+          successAlert.style.display = 'none';
+        }
+      } catch (err) {
+        errorAlert.textContent = "❌ Network error. Please try again.";
+        errorAlert.style.display = 'block';
+      } finally {
+        setTimeout(() => {
+          resendLink.style.pointerEvents = 'auto';
+          resendLink.style.opacity = '1';
+          resendLink.textContent = 'Resend OTP';
+        }, 10000); // 10s cooldown
+      }
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>
