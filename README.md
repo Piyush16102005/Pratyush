@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Pratyush - Quick Commerce Web Application
 
 Pratyush is a production-ready Quick Commerce MVC application (similar to Blinkit, Zepto, Swiggy Instamart) built using **Node.js, Express.js, MongoDB, EJS, CSS3, and Vanilla JavaScript**.
@@ -66,3 +67,6 @@ node server.js
 ### 3. Open Browser
 Open your browser and navigate to:
 [http://localhost:3000](http://localhost:3000)
+=======
+# Pratyush
+>>>>>>> 7f544580ff9ea818eb07a7348d20c66d5dc5f5f3
